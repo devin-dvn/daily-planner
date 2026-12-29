@@ -156,12 +156,22 @@ fun TodayScreen(
                             update(settings.copy(quizIntervalMs = interval + Quiz.INTERVAL_STEP_MS))
                         },
                     )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("테스트할 때 소리·진동", modifier = Modifier.weight(1f))
+                        Switch(
+                            checked = settings.testSound,
+                            onCheckedChange = { update(settings.copy(testSound = it)) },
+                        )
+                    }
                     Button(
                         onClick = onTest,
                         enabled = !locked,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("챌린지 테스트") }
-                    Hint("실제 알람음이 울립니다. 기상 시간에는 기록되지 않습니다.")
+                    Hint(
+                        if (settings.testSound) "테스트에서 실제 알람음이 울립니다. 기록되지 않습니다."
+                        else "테스트를 소리와 진동 없이 합니다. 실제 모닝콜은 그대로 울립니다.",
+                    )
                 }
             }
             item {

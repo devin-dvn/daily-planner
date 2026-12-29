@@ -13,6 +13,8 @@ data class Settings(
     val bedMinutes: Int = 23 * 60,
     val quizCount: Int = Quiz.DEFAULT_COUNT,
     val quizIntervalMs: Int = Quiz.DEFAULT_INTERVAL_MS,
+    /** 챌린지 테스트에서 알람음과 진동을 낼지. 실제 모닝콜에는 영향이 없다. */
+    val testSound: Boolean = true,
 )
 
 /** 설정과 진행 상태. 앱이 종료돼도 유지돼야 하므로 바로 디스크에 쓴다. */
@@ -37,6 +39,7 @@ class Store(context: Context) {
             .putInt("bedMinutes", value.bedMinutes)
             .putInt("quizCount", value.quizCount)
             .putInt("quizIntervalMs", value.quizIntervalMs)
+            .putBoolean("testSound", value.testSound)
             .commit()
         _settings.value = value
     }
@@ -68,6 +71,7 @@ class Store(context: Context) {
             bedMinutes = prefs.getInt("bedMinutes", d.bedMinutes),
             quizCount = prefs.getInt("quizCount", d.quizCount),
             quizIntervalMs = prefs.getInt("quizIntervalMs", d.quizIntervalMs),
+            testSound = prefs.getBoolean("testSound", d.testSound),
         )
     }
 

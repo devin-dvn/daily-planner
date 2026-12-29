@@ -60,7 +60,8 @@ class AlarmService : Service() {
     private fun ring(state: RingState) {
         goForeground(state)
         AlarmRuntime.state.value = state
-        sound.start()
+        // 소리를 끄는 설정은 테스트에만 적용한다. 실제 모닝콜은 항상 울린다.
+        if (state.test && !app.store.settings.value.testSound) sound.stop() else sound.start()
         handler.removeCallbacks(timeout)
         handler.postDelayed(timeout, RING_TIMEOUT_MS)
     }
