@@ -13,7 +13,9 @@ data class Settings(
     val bedMinutes: Int = 23 * 60,
     val quizCount: Int = Quiz.DEFAULT_COUNT,
     val quizIntervalMs: Int = Quiz.DEFAULT_INTERVAL_MS,
-    /** 챌린지 테스트에서 알람음과 진동을 낼지. 실제 모닝콜에는 영향이 없다. */
+    /** 챌린지 숫자를 소리로 읽을지 */
+    val speakNumbers: Boolean = true,
+    /** 챌린지 테스트에서 알람음, 진동, 읽는 소리를 낼지. 실제 모닝콜에는 영향이 없다. */
     val testSound: Boolean = true,
 )
 
@@ -39,6 +41,7 @@ class Store(context: Context) {
             .putInt("bedMinutes", value.bedMinutes)
             .putInt("quizCount", value.quizCount)
             .putInt("quizIntervalMs", value.quizIntervalMs)
+            .putBoolean("speakNumbers", value.speakNumbers)
             .putBoolean("testSound", value.testSound)
             .commit()
         _settings.value = value
@@ -71,6 +74,7 @@ class Store(context: Context) {
             bedMinutes = prefs.getInt("bedMinutes", d.bedMinutes),
             quizCount = prefs.getInt("quizCount", d.quizCount),
             quizIntervalMs = prefs.getInt("quizIntervalMs", d.quizIntervalMs),
+            speakNumbers = prefs.getBoolean("speakNumbers", d.speakNumbers),
             testSound = prefs.getBoolean("testSound", d.testSound),
         )
     }

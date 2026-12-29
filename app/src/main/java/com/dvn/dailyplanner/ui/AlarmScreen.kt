@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,10 +27,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dvn.dailyplanner.alarm.AlarmRuntime
+import com.dvn.dailyplanner.alarm.NumberSpeaker
 import com.dvn.dailyplanner.alarm.RingPhase
 import com.dvn.dailyplanner.alarm.RingState
 import com.dvn.dailyplanner.data.Settings
@@ -37,7 +41,9 @@ import com.dvn.dailyplanner.domain.Quiz
 import com.dvn.dailyplanner.domain.Schedule
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val READY_MS = 1_500L
 private const val WRONG_MS = 2_500L
@@ -71,7 +77,12 @@ fun AlarmScreen(
             if (state.test) TestBar(onStop = if (state.phase == RingPhase.PASSED) onClose else onStop)
             when (state.phase) {
                 RingPhase.RINGING -> Ringing(state, onStop, onChallenge)
-                RingPhase.CHALLENGE -> Challenge(settings, onPass, onAbandon)
+                RingPhase.CHALLENGE -> Challenge(
+                    settings = settings,
+                    speak = settings.speakNumbers && (!state.test || settings.testSound),
+                    onPass = onPass,
+                    onAbandon = onAbandon,
+                )
                 RingPhase.PASSED -> Passed(state.test, onClose)
             }
         }
@@ -128,7 +139,16 @@ private fun ColumnScope.Ringing(state: RingState, onStop: () -> Unit, onChalleng
 }
 
 @Composable
-private fun ColumnScope.Challenge(settings: Settings, onPass: () -> Unit, onAbandon: () -> Unit) {
+private fun ColumnScope.Challenge(
+    settings: Settings,
+    speak: Boolean,
+    onPass: () -> Unit,
+    onAbandon: () -> Unit,
+) {
+    val context = LocalContext.current
+    val speaker = remember(speak) { if (speak) NumberSpeaker(context) else null }
+    DisposableEffect(speaker) { onDispose { speaker?.close() } }
+    var voiceFailed by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(1) }
     val problem = remember(round) { Quiz.generate(settings.quizCount) }
     val count = problem.terms.size
@@ -139,14 +159,30 @@ private fun ColumnScope.Challenge(settings: Settings, onPass: () -> Unit, onAban
 
     LaunchedEffect(round) {
         delay(READY_MS)
+        val voice = speaker?.takeIf { it.awaitReady() }
+        voiceFailed = speaker != null && voice == null
         for (i in 0 until count) {
             step = i
-            delay(settings.quizIntervalMs.toLong())
+            // 표시 간격과 읽는 시간 중 긴 쪽을 기다려 말이 끊기지 않게 한다.
+            coroutineScope {
+                launch { delay(settings.quizIntervalMs.toLong()) }
+                // 화면을 나가 알람이 다시 울리는 중이면 읽지 않는다.
+                if (AlarmRuntime.state.value?.phase == RingPhase.CHALLENGE) {
+                    voice?.speak(problem.speech(i), Quiz.speechRate(settings.quizIntervalMs))
+                }
+            }
         }
         step = count
     }
 
     Text("라운드 $round", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (voiceFailed) {
+        Text(
+            "이 기기에서 한국어 음성을 쓸 수 없어 화면으로만 보여줍니다.",
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     when {
         step < 0 -> Center {
             Text("준비", fontSize = 56.sp, fontWeight = FontWeight.Bold)

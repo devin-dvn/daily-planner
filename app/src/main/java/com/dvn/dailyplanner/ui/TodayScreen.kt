@@ -158,6 +158,17 @@ fun TodayScreen(
                         },
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("숫자 읽어주기", modifier = Modifier.weight(1f))
+                        Switch(
+                            checked = settings.speakNumbers,
+                            onCheckedChange = { update(settings.copy(speakNumbers = it)) },
+                            enabled = !locked,
+                        )
+                    }
+                    if (settings.speakNumbers) {
+                        Hint("알람 음량으로 읽습니다. 표시 간격이 짧으면 다 읽은 뒤 다음 숫자로 넘어갑니다.")
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("테스트할 때 소리·진동", modifier = Modifier.weight(1f))
                         Switch(
                             checked = settings.testSound,
