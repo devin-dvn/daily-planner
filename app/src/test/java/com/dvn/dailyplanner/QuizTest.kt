@@ -33,5 +33,18 @@ class QuizTest {
         val problem = QuizProblem(listOf(352, 127, -208))
         assertEquals(listOf("352", "+127", "−208"), List(3, problem::label))
         assertEquals(271, problem.answer)
+        assertEquals(
+            listOf("삼백오십이", "더하기 백이십칠", "빼기 이백팔"),
+            List(3, problem::speech),
+        )
+    }
+
+    @Test
+    fun `숫자를 한글로 바르게 읽는다`() {
+        assertEquals("백", Quiz.korean(100))
+        assertEquals("백십일", Quiz.korean(111))
+        assertEquals("육백십", Quiz.korean(610))
+        assertEquals("구백구십구", Quiz.korean(999))
+        assertEquals(900, (100..999).map(Quiz::korean).toSet().size)
     }
 }
