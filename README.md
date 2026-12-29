@@ -4,9 +4,7 @@
 
 ## APK 받기
 
-1. 이 폴더의 내용을 GitHub 저장소에 올립니다.
-2. 저장소의 **Actions** 탭에서 `Build APK` 실행이 끝날 때까지 기다립니다.
-3. 실행 결과 아래쪽의 `daily-planner-apk`를 내려받아 압축을 풀고 `app-debug.apk`를 설치합니다.
+코드를 올릴 때마다 GitHub Actions가 테스트와 빌드를 하고, 최신 APK를 `apk-builds` 브랜치의 `daily-planner.apk`에 올립니다.
 
 PC에서는 Android Studio로 폴더를 열어 바로 실행할 수 있습니다.
 
