@@ -25,12 +25,14 @@ import com.dvn.dailyplanner.alarm.AlarmRuntime
 import com.dvn.dailyplanner.alarm.AlarmService
 import com.dvn.dailyplanner.alarm.RingPhase
 import com.dvn.dailyplanner.ui.DailyTheme
-import com.dvn.dailyplanner.ui.TodayScreen
+import com.dvn.dailyplanner.ui.MainScreen
 import com.dvn.dailyplanner.ui.Warning
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var warnings by mutableStateOf<List<Warning>>(emptyList())
+    private var today by mutableStateOf(LocalDate.now())
     private val askNotification =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {
             warnings = findWarnings()
@@ -55,8 +57,9 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             DailyTheme {
-                TodayScreen(
+                MainScreen(
                     app = app,
+                    today = today,
                     warnings = warnings,
                     onTest = {
                         startService(AlarmService.ringIntent(this, test = true, attempt = 1))
@@ -71,6 +74,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        today = LocalDate.now()
         warnings = findWarnings()
     }
 

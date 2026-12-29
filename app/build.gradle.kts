@@ -13,8 +13,8 @@ android {
         applicationId = "com.dvn.dailyplanner"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
     }
 
     // 빌드할 때마다 서명이 바뀌면 업데이트 설치가 안 되므로 디버그 키를 고정한다.
