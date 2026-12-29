@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.view.View
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
@@ -13,13 +14,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.dvn.dailyplanner.domain.Exercises
-import com.dvn.dailyplanner.domain.PlanRule
-import com.dvn.dailyplanner.ui.newExercise
-import com.dvn.dailyplanner.ui.newProject
+import androidx.compose.ui.test.performTextInput
 import java.io.File
-import java.time.LocalDate
-import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,10 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/**
- * 앱을 띄워 탭 이동과 완료 체크를 눌러 보고 화면을 build/screens에 그림으로 남긴다.
- * Robolectric은 입력칸이 있는 대화상자에서 멈추므로 일정은 저장소로 직접 넣는다.
- */
+/** 앱을 띄워 주요 동작을 눌러 보고 화면을 build/screens에 그림으로 남긴다. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "ko-w390dp-h844dp-xhdpi")
@@ -39,18 +32,22 @@ class AppFlowTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun `추가한 일정이 각 탭에 보이고 완료할 수 있다`() {
-        val today = LocalDate.now()
-        val plans = rule.activity.app.plans
-        runBlocking {
-            val everyDay = PlanRule.EVERY_DAY
-            plans.save(newExercise("걷기", Exercises.CARDIO, today).copy(repeatDays = everyDay), today)
-            plans.save(newProject(today).copy(title = "영어 단어"), today)
-        }
+    fun `운동과 프로젝트를 추가하고 완료한다`() {
         tab("운동")
+        rule.onNodeWithText("등록한 일정").assertIsDisplayed()
+        rule.onAllNodesWithText("일정에 추가").onFirst().performClick()
+        rule.onNodeWithText("매일 반복").performClick()
+        rule.onNodeWithText("반복: 매일").assertIsDisplayed()
+        save("plan-dialog")
+        rule.onNodeWithText("저장").performClick()
         waitFor("매일 · 유산소 · 30분")
         save("exercise")
+
         tab("프로젝트")
+        rule.onNodeWithText("프로젝트 일정 추가").performClick()
+        rule.onNode(hasSetTextAction() and hasText("할 일")).performTextInput("영어 단어")
+        save("project-dialog")
+        rule.onNodeWithText("저장").performClick()
         waitFor("영어 단어")
         save("project")
 
@@ -64,6 +61,9 @@ class AppFlowTest {
         tab("수면")
         rule.onNodeWithText("모닝콜").assertIsDisplayed()
         save("sleep")
+        tab("오늘")
+        rule.onAllNodesWithText("수정").onFirst().performClick()
+        rule.onNodeWithText("취소").assertExists()
     }
 
     private fun tab(name: String) {
