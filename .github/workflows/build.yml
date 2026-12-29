@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk/daily-planner.apk"
+          cp -r app/build/screens "$RUNNER_TEMP/apk/" || true
           echo "$GITHUB_SHA" > "$RUNNER_TEMP/apk/SOURCE_COMMIT"
           cd "$RUNNER_TEMP/apk"
           git init -q -b apk-builds
