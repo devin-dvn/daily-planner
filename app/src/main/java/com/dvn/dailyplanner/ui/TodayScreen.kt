@@ -88,6 +88,7 @@ fun TodayScreen(
                     }
                 }
             }
+            item { MealSection(app, today) }
             item {
                 Section("모닝콜") {
                     TimeRow(
@@ -195,7 +196,7 @@ fun TodayScreen(
 }
 
 @Composable
-private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -211,7 +212,7 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 }
 
 @Composable
-private fun Hint(text: String) {
+internal fun Hint(text: String) {
     Text(text, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -279,7 +280,7 @@ private fun minutesOf(millis: Long): Int {
     return time.hour * 60 + time.minute
 }
 
-private fun pickTime(context: Context, initial: Int, title: String? = null, onPick: (Int) -> Unit) {
+internal fun pickTime(context: Context, initial: Int, title: String? = null, onPick: (Int) -> Unit) {
     val dialog = TimePickerDialog(
         context,
         { _, hour, minute -> onPick(hour * 60 + minute) },

@@ -2,7 +2,6 @@ package com.dvn.dailyplanner
 
 import android.app.Application
 import android.content.Context
-import androidx.room.Room
 import com.dvn.dailyplanner.alarm.AlarmScheduler
 import com.dvn.dailyplanner.alarm.Notifications
 import com.dvn.dailyplanner.alarm.WakeFlow
@@ -26,7 +25,7 @@ class DailyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         store = Store(this)
-        db = Room.databaseBuilder(this, AppDb::class.java, "daily.db").build()
+        db = AppDb.open(this)
         scheduler = AlarmScheduler(this)
         wakeFlow = WakeFlow(store, scheduler, db.sleep(), scope)
         Notifications.createChannels(this)
