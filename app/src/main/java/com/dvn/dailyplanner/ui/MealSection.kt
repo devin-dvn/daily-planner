@@ -1,6 +1,5 @@
 package com.dvn.dailyplanner.ui
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,13 +27,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 private const val RECENT_DAYS = 7L
-private val DAY = DateTimeFormatter.ofPattern("M월 d일 (E)", Locale.KOREAN)
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 
 /** 오늘 먹은 것을 보여주고 추가·수정한다. 지난 기록은 최근 7일까지 펼쳐 본다. */
 @Composable
@@ -119,11 +114,7 @@ private fun MealDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = {
-                            DatePickerDialog(
-                                context,
-                                { _, y, m, d -> at = LocalDate.of(y, m + 1, d).atTime(at.toLocalTime()) },
-                                at.year, at.monthValue - 1, at.dayOfMonth,
-                            ).show()
+                            pickDate(context, at.toLocalDate()) { at = it.atTime(at.toLocalTime()) }
                         },
                     ) { Text(at.format(DAY)) }
                     OutlinedButton(

@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk/daily-planner.apk"
+          cp -r app/build/screens "$RUNNER_TEMP/apk/" || true
           echo "$GITHUB_SHA" > "$RUNNER_TEMP/apk/SOURCE_COMMIT"
           cd "$RUNNER_TEMP/apk"
           git init -q -b apk-builds
@@ -38,6 +39,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
           git commit -qm "APK: $GITHUB_REF_NAME ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" apk-builds
+          for try in 1 2 3; do
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" apk-builds && exit 0
+            sleep 10
+          done
+          exit 1
         env:
           GH_TOKEN: ${{ github.token }}
