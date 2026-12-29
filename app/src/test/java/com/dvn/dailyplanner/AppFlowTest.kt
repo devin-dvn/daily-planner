@@ -62,6 +62,7 @@ class AppFlowTest {
         rule.onNodeWithText("모닝콜").assertIsDisplayed()
         save("sleep")
         tab("오늘")
+        waitFor("수정")
         rule.onAllNodesWithText("수정").onFirst().performClick()
         rule.onNodeWithText("취소").assertExists()
     }
